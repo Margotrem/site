@@ -474,7 +474,7 @@ a[data-href]{cursor:pointer}
 .stk.drag,.stk.fly{animation:none!important;transition:box-shadow .2s!important;z-index:60}
 .stk.drag{cursor:grabbing;transform:rotate(var(--rot,0deg)) scale(1.06)!important;box-shadow:0 26px 40px -16px rgba(0,0,0,.45)}
 .stk.fly{transform:rotate(var(--rot,0deg))!important}
-.stk.home{transition:translate .7s cubic-bezier(.22,1,.36,1)!important}
+.stk.home{transition:translate var(--home,.45s) cubic-bezier(.3,.9,.4,1)!important}
 
 /* Footer */
 footer{border-top:1px solid var(--line);font-size:.84rem;color:var(--ink-3)}
@@ -1057,7 +1057,7 @@ if (savedLang==='fr') setLang('fr');
     setTimeout(() => el.classList.add('landed'), 2600);
     let x=0, y=0, ox=0, oy=0, vx=0, vy=0, moved=false, raf=0, id=null, samples=[], homeT=0;
     const set = () => { el.style.translate = `${x}px ${y}px`; };
-    const goHome = () => { el.classList.remove('fly'); el.classList.add('home'); x = 0; y = 0; set(); homeT = setTimeout(() => el.classList.remove('home'), 720); };
+    const goHome = () => { const d = Math.hypot(x, y), ms = Math.round(Math.min(650, 260 + d * 0.35)); el.style.setProperty('--home', ms + 'ms'); el.classList.remove('fly'); el.classList.add('home'); x = 0; y = 0; set(); homeT = setTimeout(() => el.classList.remove('home'), ms + 20); };
     el.addEventListener('pointerdown', e => {
       if (e.button) return;
       cancelAnimationFrame(raf); clearTimeout(homeT);
@@ -1082,10 +1082,11 @@ if (savedLang==='fr') setLang('fr');
       // release speed = average over the last ~90 ms, in px per frame
       const a = samples[0], b = samples[samples.length - 1], dt = Math.max(16, b.t - a.t);
       vx = (b.x - a.x) / dt * 16.7; vy = (b.y - a.y) / dt * 16.7;
-      const sp = Math.hypot(vx, vy), MAX = 45; if (sp > MAX) { vx *= MAX / sp; vy *= MAX / sp; }
+      vx *= 1.6; vy *= 1.6;                                  // a bit livelier than the hand
+      const sp = Math.hypot(vx, vy), MAX = 120; if (sp > MAX) { vx *= MAX / sp; vy *= MAX / sp; }
       el.classList.add('fly');
       const step = () => {
-        x += vx; y += vy; vx *= 0.95; vy *= 0.95;            // smooth friction, no gravity
+        x += vx; y += vy; vx *= 0.92; vy *= 0.92;            // friction: distance travelled is proportional to the throw
         const z = zoom(), W = innerWidth / z, H = innerHeight / z, r = el.getBoundingClientRect();
         const L = r.left / z, R = r.right / z, T = r.top / z, B = r.bottom / z;
         if (L < 8 && vx < 0)  { x += 8 - L;  vx = -vx * 0.6; }
@@ -1093,8 +1094,8 @@ if (savedLang==='fr') setLang('fr');
         if (T < 8 && vy < 0)  { y += 8 - T;  vy = -vy * 0.6; }
         if (B > H - 8 && vy > 0) { y -= B - (H - 8); vy = -vy * 0.6; }
         set();
-        if (Math.hypot(vx, vy) > 0.4) raf = requestAnimationFrame(step);
-        else homeT = setTimeout(goHome, 450);
+        if (Math.hypot(vx, vy) > 0.6) raf = requestAnimationFrame(step);
+        else homeT = setTimeout(goHome, 120);
       };
       raf = requestAnimationFrame(step);
     };
