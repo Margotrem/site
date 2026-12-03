@@ -476,6 +476,21 @@ a[data-href]{cursor:pointer}
 .stk.fly{transform:rotate(var(--rot,0deg))!important}
 .stk.home{transition:translate var(--home,.45s) cubic-bezier(.3,.9,.4,1)!important}
 
+
+/* ── Outreach layout: explicit widths (Safari-safe; no column sized from an image height) ── */
+.media-grid{grid-template-columns:minmax(0,480px) minmax(0,1fr)}
+.media-grid > .igcol{grid-column:1;grid-row:1;width:100%;max-width:480px}
+.media-grid > .mbrowser{grid-column:2;grid-row:1;justify-self:end;width:min(100%, calc(var(--H) * 1.6));max-width:100%}
+.mshot{height:auto;width:100%;aspect-ratio:16/10}
+@media (max-width:820px){
+  .media-grid{grid-template-columns:minmax(0,1fr)}
+  .media-grid > .igcol,.media-grid > .mbrowser{grid-column:1;grid-row:auto;justify-self:center}
+  .media-grid > .igcol{max-width:420px}
+  .media-grid > .mbrowser{width:100%;max-width:420px}
+  .mshot{aspect-ratio:16/8}
+}
+@media (max-width:820px) and (max-height:720px){ .mshot{aspect-ratio:16/6} }
+
 /* Footer */
 footer{border-top:1px solid var(--line);font-size:.84rem;color:var(--ink-3)}
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:30px;padding-bottom:30px}
